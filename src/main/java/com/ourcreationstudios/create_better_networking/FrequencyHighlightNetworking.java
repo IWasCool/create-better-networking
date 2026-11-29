@@ -23,7 +23,11 @@ public final class FrequencyHighlightNetworking {
     }
 
     public static boolean supportsConnection(ICommonPacketListener listener) {
-        return listener != null && listener.hasChannel(FrequencyHighlightPayload.TYPE)
+        if (listener == null)
+            return false;
+        // Automated players such as Create deployers have a listener but no Netty channel.
+        var connection = listener.getConnection();
+        return connection != null && connection.channel() != null && listener.hasChannel(FrequencyHighlightPayload.TYPE)
                 && listener.hasChannel(ClipboardFeedbackPayload.TYPE) && listener.hasChannel(ResetClipboardPayload.TYPE);
     }
 
